@@ -327,10 +327,10 @@ const fmtN=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?(n/1e3).toFixed(1)+"K":String
 const ghH=()=>localStorage.ghToken?{Authorization:"Bearer "+localStorage.ghToken}:{};
 document.addEventListener("click",e=>{if(e.target.id==="ghTokSave"){localStorage.ghToken=$("#ghTok").value.trim();toast("Đã lưu GitHub token")}
   if(e.target.id==="poKeySave"){localStorage.polliKey=$("#poKey").value.trim();toast("Đã lưu key")}
-  if(e.target.id==="checkUpd"){const r=($("#updRepo").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\/$/,""))||"nguyenthanhmrt/SkillHub";localStorage.updateRepo=r;const out=$("#updOut");out.textContent="Đang kiểm tra…";
+  if(e.target.id==="checkUpd"){const r="nguyenthanhmrt/SkillHub";const out=$("#updOut");out.textContent="Đang kiểm tra…";
     fetch(`https://api.github.com/repos/${r}/releases/latest`,{headers:ghH()}).then(async res=>{
       if(res.status===404)throw new Error("Chưa có bản phát hành nào trên "+r);if(!res.ok)throw new Error("HTTP "+res.status);
-      const d=await res.json(),v=(d.tag_name||"").replace(/^v/i,""),cur="1.11.0";
+      const d=await res.json(),v=(d.tag_name||"").replace(/^v/i,""),cur="1.11.1";
       const cmp=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)-(y[i]||0)}return 0};
       const apk=(d.assets||[]).find(a=>/\.apk$/i.test(a.name));
       out.innerHTML=cmp(v,cur)>0?`<span style="color:var(--primary)">Có bản mới v${esc(v)}!</span> ${apk?`<a class="src" href="${esc(apk.browser_download_url)}" target="_blank">Tải APK ↗</a>`:`<a class="src" href="${esc(d.html_url)}" target="_blank">Xem trên GitHub ↗</a>`}`:`<span style="color:var(--primary)">✓ Đang dùng bản mới nhất (v${cur})</span>`;
@@ -533,8 +533,8 @@ function platPage(){
   <h3>Agent Skills là gì?</h3><div class="md"><p>Một <b>skill</b> là thư mục có file <code>SKILL.md</code> (frontmatter <code>name</code> + <code>description</code>) kèm script/tài liệu. Chuẩn mở này dùng chung cho Claude, Codex, Gemini CLI, Antigravity, Cursor, Copilot…: agent tự đọc mô tả và nạp skill khi phù hợp.</p>
   <p>Cài nhanh mọi nền tảng bằng CLI chính thức:</p><pre><code>npx skills add &lt;owner/repo&gt; --skill &lt;tên&gt; -a &lt;nền-tảng&gt;</code></pre>
   <p>Hoặc chép thư mục skill vào đường dẫn của nền tảng (bảng trên).</p></div>
-  <h3>Giới thiệu & Cập nhật</h3><div class="card" style="cursor:default"><div class="row"><div class="logo">S</div><div><div class="name">SkillHub v1.11.0</div><div style="color:var(--primary);font-size:13.5px;font-weight:600">Người tạo: Nguyễn Thanh MRT</div></div></div><div class="date" style="margin-top:8px">Tra cứu Agent Skills dùng chung mọi nền tảng AI</div>
-  <div class="row" style="margin-top:10px"><input id="updRepo" value="${esc(localStorage.updateRepo||"nguyenthanhmrt/SkillHub")}" placeholder="owner/repo" style="flex:1;background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px"><button class="btn p" id="checkUpd">⟳ Kiểm tra</button></div>
+  <h3>Giới thiệu & Cập nhật</h3><div class="card" style="cursor:default"><div class="row"><div class="logo">S</div><div><div class="name">SkillHub v1.11.1</div><div style="color:var(--primary);font-size:13.5px;font-weight:600">Người tạo: Nguyễn Thanh MRT</div></div></div><div class="date" style="margin-top:8px">Tra cứu Agent Skills dùng chung mọi nền tảng AI</div>
+  <button class="btn p" id="checkUpd" style="width:100%;margin-top:10px;padding:10px">⟳ Kiểm tra cập nhật</button>
   <div id="updOut" class="date" style="margin-top:6px"></div></div>`;
 }
 function installCmds(s){

@@ -1038,7 +1038,6 @@ private fun Platforms(repo: Repo, plat: String, generated: String, count: Int, o
         CodeBox(tr("npx skills add <owner/repo> --skill <tên> -a <nền-tảng>"))
         val ver = remember { Updater.currentVersion(ctx) }
         var autoUpd by remember { mutableStateOf(Updater.autoCheck(ctx)) }
-        var updRepo by remember { mutableStateOf(Updater.repo(ctx)) }
         var checking by remember { mutableStateOf(false) }
         var checkMsg by remember { mutableStateOf("") }
         var checkOk by remember { mutableStateOf(true) }
@@ -1064,9 +1063,6 @@ private fun Platforms(repo: Repo, plat: String, generated: String, count: Int, o
                 Switch(autoUpd, { autoUpd = it; Updater.setAutoCheck(ctx, it) },
                     colors = SwitchDefaults.colors(checkedTrackColor = Primary, checkedThumbColor = OnPrimary))
             }
-            OutlinedTextField(updRepo, { updRepo = it; Updater.setRepo(ctx, it) }, Modifier.fillMaxWidth().padding(top = 8.dp), singleLine = true,
-                label = { Text(tr("Repo phát hành (owner/repo)"), color = Muted, fontSize = 12.sp) },
-                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Primary, unfocusedBorderColor = Line, cursorColor = Primary))
             Button({
                 if (checking) return@Button
                 checking = true; checkMsg = tr("Đang kiểm tra bản mới…"); checkOk = true
