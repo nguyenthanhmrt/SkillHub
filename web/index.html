@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Nguyễn Thanh MRT">
+<meta name="theme-color" content="#0B0F14">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SkillHub — Tra cứu Agent Skills</title>
+<style>
+:root{
+  --bg:#0B0F14;--surface:#121821;--surface2:#18202B;--line:#243042;
+  --text:#E6EDF5;--muted:#8A99AD;--primary:#4ADE80;--onPrimary:#062312;
+  --accent:#60A5FA;--warn:#FBBF24;--r-s:8px;--r-m:14px;--r-l:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 80%,transparent);padding:14px 16px 8px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--primary);display:grid;place-items:center;color:var(--onPrimary);font-weight:800}
+.brand h1{font-size:19px;margin:0;letter-spacing:-.01em}
+.brand small{color:var(--muted);display:block;font-size:12px}
+.search{display:flex;gap:8px}
+.search input{flex:1;background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:var(--r-m);padding:12px 14px;font-size:15px;outline:none}
+.search input:focus{border-color:var(--primary)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--muted);padding:6px 12px;border-radius:99px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--primary);color:var(--onPrimary);border-color:var(--primary);font-weight:600}
+main{padding:4px 16px 96px;max-width:860px;margin:0 auto}
+.stat{color:var(--muted);font-size:13px;margin:6px 2px 10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:14px;margin-bottom:10px;cursor:pointer;transition:transform .12s,border-color .12s}
+.card:active{transform:scale(.985)}
+.card:hover{border-color:#33445c}
+.row{display:flex;align-items:center;gap:8px}
+.name{font-weight:650;font-size:15.5px;word-break:break-word}
+.src{color:var(--accent);font-size:12.5px}
+.desc{color:var(--muted);font-size:13.5px;margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.star{margin-left:auto;background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer;padding:0 4px}
+.star.on{color:var(--warn)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(18,24,33,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--muted);padding:10px 0 12px;font-size:12px;cursor:pointer}
+nav button b{display:block;font-size:19px;font-weight:400}
+nav button.on{color:var(--primary)}
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:10;overflow-y:auto;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.sheet.open{transform:none}
+.sheet .top{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;gap:8px;padding:12px 12px;border-bottom:1px solid var(--line)}
+.btn{background:var(--surface2);border:1px solid var(--line);color:var(--text);border-radius:var(--r-s);padding:9px 12px;font-size:13.5px;cursor:pointer}
+.btn.p{background:var(--primary);color:var(--onPrimary);border-color:var(--primary);font-weight:650}
+.body{padding:16px;max-width:860px;margin:0 auto}
+.code{position:relative;background:#070A0E;border:1px solid var(--line);border-radius:var(--r-s);padding:12px 44px 12px 12px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre;margin:6px 0 12px}
+.code .cp{position:absolute;right:6px;top:6px;padding:4px 8px;font-size:11px}
+h2{font-size:21px;margin:4px 0 6px}
+h3{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:22px 0 6px}
+select{background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:var(--r-s);padding:8px;font-size:14px;width:100%}
+.md{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:4px 14px;font-size:14px;overflow-x:auto}
+.md pre{background:#070A0E;padding:10px;border-radius:8px;overflow-x:auto;font-size:12.5px}
+.md code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:#070A0E;padding:1px 4px;border-radius:4px}
+.md pre code{padding:0}
+.md h1,.md h2,.md h3{text-transform:none;letter-spacing:0;color:var(--text)}
+.md a{color:var(--accent)}
+.empty{text-align:center;color:var(--muted);padding:48px 12px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--text);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:13px;transition:.2s;z-index:20;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.filters{display:flex;gap:6px;overflow-x:auto;padding:4px 0 2px;scrollbar-width:none}
+.filters select{width:auto;flex:none;font-size:12.5px;padding:6px 8px;background:var(--surface2)}
+.filters select.act{border-color:var(--primary);color:var(--primary)}
+.date{font-size:11.5px;color:var(--muted)}
+.cat{color:var(--accent)!important}
+.info{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:2px 14px}
+.info div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #1c2633;font-size:14px}
+.info div:last-child{border:0}.info span:first-child{color:var(--muted)}.info a{color:var(--accent);cursor:pointer;text-decoration:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bar{height:5px;border-radius:3px;background:var(--surface2);margin-top:4px}.bar i{display:block;height:100%;border-radius:3px;background:var(--primary)}
+.chart{display:flex;align-items:flex-end;gap:4px;height:130px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:10px}
+.chart div{flex:1;text-align:center;font-size:9px;color:var(--muted)}.chart b{display:block;background:var(--accent);border-radius:3px;margin:2px 0}
+.plat{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.plat .card{margin:0}
+.skel{height:86px;border-radius:var(--r-m);background:linear-gradient(90deg,var(--surface) 25%,var(--surface2) 50%,var(--surface) 75%);background-size:200% 100%;animation:sh 1.2s infinite;margin-bottom:10px}
+@keyframes sh{to{background-position:-200% 0}}
+/* ===== Giao diện tuỳ chỉnh + kính lỏng ===== */
+html{font-size:calc(15px * var(--fs,1))}
+body{font-size:1rem}
+.code,.md pre{background:var(--code,#070A0E)}
+.md code{background:var(--code,#070A0E)}
+header{background:linear-gradient(var(--bg) 80%,transparent)}
+nav{background:var(--nav,rgba(18,24,33,.92))}
+.sheet,.sheet .top{background:var(--sheet,var(--bg))}
+html[data-mode=light] .star{color:#9aa6b6}
+html[data-mode=glass] body{background:linear-gradient(135deg,var(--w1),var(--w2),var(--w3)) fixed;min-height:100vh}
+html[data-mode=glass] body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle at 20% 25%,var(--b1),transparent 38%),radial-gradient(circle at 85% 75%,var(--b2),transparent 42%),radial-gradient(circle at 62% 8%,var(--b3),transparent 32%),rgba(0,0,0,.18)}
+html[data-anim=on][data-mode=glass] body::before{animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(4%,-3%) scale(1.08) rotate(4deg)}}
+html[data-mode=glass] header{background:rgba(0,0,0,.10);-webkit-backdrop-filter:blur(var(--gb)) saturate(160%);backdrop-filter:blur(var(--gb)) saturate(160%);border-bottom:1px solid rgba(255,255,255,calc(var(--ge) * .4))}
+html[data-mode=glass] .card,html[data-mode=glass] .info,html[data-mode=glass] .md,html[data-mode=glass] .search input,html[data-mode=glass] .chip:not(.on),html[data-mode=glass] select,html[data-mode=glass] .btn:not(.p){
+  background:rgba(255,255,255,var(--ga));border-color:rgba(255,255,255,var(--ge));
+  -webkit-backdrop-filter:blur(var(--gb)) saturate(160%);backdrop-filter:blur(var(--gb)) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,calc(var(--ge) * .9)),inset 0 -1px 0 rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.18)}
+html[data-mode=glass] .card{background-image:linear-gradient(135deg,rgba(255,255,255,calc(var(--ge) * .22)),transparent 55%)}
+html[data-mode=glass] nav{background:rgba(255,255,255,var(--ga));-webkit-backdrop-filter:blur(var(--gb)) saturate(170%);backdrop-filter:blur(var(--gb)) saturate(170%);border-top-color:rgba(255,255,255,var(--ge))}
+html[data-mode=glass] .sheet{background:linear-gradient(135deg,var(--w1),var(--w2),var(--w3))}
+html[data-mode=glass] .sheet .top{background:rgba(0,0,0,.12);-webkit-backdrop-filter:blur(var(--gb));backdrop-filter:blur(var(--gb))}
+html[data-mode=glass] .tag{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2)}
+html[data-mode=glass] select option{background:#1c1f33;color:#fff}
+.sw{width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;color:#000;font-weight:700}
+.sw.on{outline:3px solid var(--text);outline-offset:2px}
+.wp{width:54px;height:72px;border-radius:12px;border:1px solid var(--line);cursor:pointer}
+.wp.on{border:2px solid var(--primary)}
+.set label{display:flex;justify-content:space-between;font-size:14px;margin-top:12px}
+.set input[type=range]{width:100%;accent-color:var(--primary)}
+.web{border-color:var(--primary)!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">S</div><div><h1>SkillHub</h1><small>Tra cứu Agent Skills dùng chung mọi nền tảng AI</small></div></div>
+  <div class="search"><input id="q" type="search" placeholder="Tìm skill: pdf, react, design, test…" autocomplete="off"></div>
+  <div class="chips" id="chips"></div>
+  <div class="filters" id="filters"></div>
+</header>
+<main id="main"><div class="skel"></div><div class="skel"></div><div class="skel"></div></main>
+<nav>
+  <button data-tab="all" class="on"><b>⌕</b>Khám phá</button>
+  <button data-tab="cats"><b>▦</b>Phân loại</button>
+  <button data-tab="repo"><b>⎇</b>Repo</button>
+  <button data-tab="fav"><b>★</b>Đã lưu</button>
+  <button data-tab="plat"><b>⚙</b>Cài đặt</button>
+</nav>
+<section class="sheet" id="sheet"></section>
+<div class="toast" id="toast"></div>
+<script>
+const PLATFORMS=[
+ {id:"claude-code",name:"Claude Code",user:"~/.claude/skills/",proj:".claude/skills/"},
+ {id:"codex",name:"OpenAI Codex",user:"~/.codex/skills/",proj:".codex/skills/"},
+ {id:"gemini-cli",name:"Gemini CLI",user:"~/.gemini/skills/",proj:".gemini/skills/"},
+ {id:"antigravity",name:"Antigravity",user:"~/.gemini/antigravity/skills/",proj:".agent/skills/"},
+ {id:"cursor",name:"Cursor",user:"~/.cursor/skills/",proj:".cursor/skills/"},
+ {id:"github-copilot",name:"GitHub Copilot",user:"~/.copilot/skills/",proj:".github/skills/"},
+ {id:"opencode",name:"OpenCode",user:"~/.config/opencode/skill/",proj:".opencode/skill/"},
+ {id:"windsurf",name:"Windsurf",user:"~/.codeium/windsurf/skills/",proj:".windsurf/skills/"}
+];
+const $=s=>document.querySelector(s);
+const MODES=[["glass","💧 Kính lỏng"],["dark","🌙 Tối"],["light","☀️ Sáng"],["amoled","⚫ AMOLED"]];
+const ACC=[["Lục","#4ADE80","#15803D"],["Lam","#60A5FA","#1D4ED8"],["Tím","#A78BFA","#6D28D9"],["Hồng","#F472B6","#BE185D"],["Cam","#FB923C","#C2410C"],["Vàng","#FACC15","#A16207"]];
+const WALLS=[["Cực quang",["#3B1F7A","#1B6FA8","#12A58F"],["#FF7EB3cc","#00E0FFb3","#FFD86B99"]],["Đại dương",["#0F2027","#203A43","#2C5364"],["#00C6FF99","#43E97B80","#A78BFA66"]],
+ ["Hoàng hôn",["#7A2E5C","#C2546B","#E59A5B"],["#FFB86Bb3","#FF5E7E99","#FFD86B80"]],["Đêm tím",["#141E30","#243B55","#6A3093"],["#C471F5b3","#00C6FF99","#FF7EB380"]],
+ ["Rừng xanh",["#0E3B3F","#2F6E4F","#5E9F6B"],["#43E97B99","#F9F87180","#00C6FF66"]],["Than chì",["#0F1020","#1A1B2E","#2A2D45"],["#60A5FA80","#A78BFA66","#4ADE804d"]]];
+const PRESETS=[["💧 Trong suốt",10,.06,.75,22],["❄️ Kính mờ",32,.16,.5,18],["🌫️ Sương dày",40,.26,.35,14],["🌈 Rực rỡ",18,.10,.9,26]];
+const UI_DEF={mode:"glass",accent:0,wall:0,blur:24,alpha:.12,edge:.55,radius:18,font:1,anim:false};
+let UI={...UI_DEF,...JSON.parse(localStorage.ui||"{}")};
+function applyUi(){
+  const r=document.documentElement,st=r.style,light=UI.mode==="light",a=ACC[UI.accent]||ACC[0],w=WALLS[UI.wall]||WALLS[0];
+  r.dataset.mode=UI.mode;r.dataset.anim=UI.anim?"on":"off";
+  const P={dark:["#0B0F14","#121821","#18202B","#243042","#E6EDF5","#8A99AD","#60A5FA","#FBBF24","#070A0E","rgba(18,24,33,.92)","#0B0F14"],
+    light:["#F3F5F9","#FFFFFF","#EDF1F6","#DCE2EA","#0F172A","#5B6B80","#1D4ED8","#B45309","#EEF2F7","rgba(255,255,255,.92)","#F3F5F9"],
+    amoled:["#000000","#0B0B0D","#141417","#222226","#EDEDF0","#8E8E96","#60A5FA","#FBBF24","#050506","rgba(0,0,0,.92)","#000000"],
+    glass:["transparent",`rgba(255,255,255,${UI.alpha})`,`rgba(255,255,255,${UI.alpha+.06})`,"rgba(255,255,255,.22)","#FFFFFF","rgba(255,255,255,.78)","#9CC8FF","#FFD166","rgba(0,0,0,.32)","","" ]}[UI.mode];
+  ["--bg","--surface","--surface2","--line","--text","--muted","--accent","--warn","--code","--nav","--sheet"].forEach((k,i)=>P[i]?st.setProperty(k,P[i]):st.removeProperty(k));
+  const prim=light?a[2]:a[1];st.setProperty("--primary",prim);
+  const lum=parseInt(prim.slice(1,3),16)*.299+parseInt(prim.slice(3,5),16)*.587+parseInt(prim.slice(5,7),16)*.114;st.setProperty("--onPrimary",lum>150?"#0B1220":"#FFFFFF");
+  st.setProperty("--r-m",UI.radius+"px");st.setProperty("--r-l",(UI.radius+8)+"px");st.setProperty("--fs",UI.font);
+  st.setProperty("--ga",UI.alpha);st.setProperty("--gb",UI.blur+"px");st.setProperty("--ge",UI.edge);
+  w[1].forEach((c,i)=>st.setProperty("--w"+(i+1),c));w[2].forEach((c,i)=>st.setProperty("--b"+(i+1),c));
+  document.querySelector('meta[name=theme-color]')?.setAttribute("content",light?"#F3F5F9":"#0B0F14");
+}
+function setUi(k,v){UI={...UI,[k]:v};localStorage.ui=JSON.stringify(UI);applyUi();if(tab==="plat")render()}
+applyUi();
+function uiPanel(){
+  return `<h3 style="margin-top:6px">Giao diện</h3><div class="card set" style="cursor:default">
+  <div class="date">Chế độ</div><div class="chips" style="padding-top:6px">${MODES.map(([k,n])=>`<button class="chip ${UI.mode===k?"on":""}" data-ui="mode:${k}">${n}</button>`).join("")}</div>
+  <div class="date" style="margin-top:10px">Màu nhấn</div><div class="row" style="gap:10px;margin-top:6px">${ACC.map((a,i)=>`<button class="sw ${UI.accent===i?"on":""}" style="background:${UI.mode==="light"?a[2]:a[1]}" data-ui="accent:${i}" title="${a[0]}">${UI.accent===i?"✓":""}</button>`).join("")}</div>
+  ${UI.mode==="glass"?`<div class="date" style="margin-top:14px">Hình nền</div><div class="row" style="gap:8px;margin-top:6px;overflow-x:auto">${WALLS.map((w,i)=>`<div style="text-align:center"><div class="wp ${UI.wall===i?"on":""}" style="background:linear-gradient(135deg,${w[1].join(",")})" data-ui="wall:${i}"></div><div class="date">${w[0]}</div></div>`).join("")}</div>
+  <div class="date" style="margin-top:14px">Kiểu kính</div><div class="chips" style="padding-top:6px">${PRESETS.map((p,i)=>`<button class="chip ${UI.blur===p[1]&&UI.alpha===p[2]?"on":""}" data-ui="preset:${i}">${p[0]}</button>`).join("")}</div>
+  <label>Độ mờ kính <span class="date">${UI.blur}px</span></label><input type="range" min="0" max="48" value="${UI.blur}" data-range="blur">
+  <label>Độ đục <span class="date">${Math.round(UI.alpha*100)}%</span></label><input type="range" min="0" max="0.4" step="0.01" value="${UI.alpha}" data-range="alpha">
+  <label>Viền sáng <span class="date">${Math.round(UI.edge*100)}%</span></label><input type="range" min="0" max="1" step="0.05" value="${UI.edge}" data-range="edge">
+  <label style="align-items:center">Nền chuyển động <input type="checkbox" ${UI.anim?"checked":""} data-check="anim" style="width:20px;height:20px;accent-color:var(--primary)"></label>`:""}
+  <label>Bo góc <span class="date">${UI.radius}px</span></label><input type="range" min="4" max="30" value="${UI.radius}" data-range="radius">
+  <label>Cỡ chữ <span class="date">${Math.round(UI.font*100)}%</span></label><input type="range" min="0.85" max="1.3" step="0.05" value="${UI.font}" data-range="font">
+  <div style="text-align:right;margin-top:8px"><button class="btn" data-ui="reset:1">Khôi phục mặc định</button></div></div>`;
+}
+document.addEventListener("input",e=>{const k=e.target.dataset.range;if(!k)return;UI={...UI,[k]:+e.target.value};localStorage.ui=JSON.stringify(UI);applyUi();
+  const l=e.target.previousElementSibling?.querySelector(".date");if(l)l.textContent=k==="alpha"||k==="edge"||k==="font"?Math.round(UI[k]*100)+"%":UI[k]+"px"});
+document.addEventListener("change",e=>{const k=e.target.dataset.check;if(k)setUi(k,e.target.checked)});
+// ===== Cài vào AntiGem (skill toàn cục: ~/.gemini/config/skills, dự án: ~/projects/.agent/skills) =====
+let agGlobal=localStorage.agGlobal!=="0";
+const agDir=g=>g?"~/.gemini/config/skills":"~/projects/.agent/skills";
+const agCmdDir=g=>agDir(g).replace("~","$HOME");
+function agSkillCmd(s,g){const d=agCmdDir(g),n=s.skillId.replace(/[^A-Za-z0-9._-]/g,"-"),url=`https://github.com/${s.source}.git`,f=s.path.replace(/\/?SKILL\.md$/,"");
+  return f?`d="$TMPDIR/sk_$$" && git clone -q --depth 1 --filter=blob:none --sparse ${url} "$d" && \\\n git -C "$d" sparse-checkout set "${f}" && mkdir -p ${d} && rm -rf ${d}/${n} && \\\n cp -r "$d/${f}" ${d}/${n} && rm -rf "$d" && echo "Đã cài ${n} vào ${d}"`
+   :`d="$TMPDIR/sk_$$" && git clone -q --depth 1 ${url} "$d" && rm -rf "$d/.git" && \\\n mkdir -p ${d} && rm -rf ${d}/${n} && mv "$d" ${d}/${n} && echo "Đã cài ${n} vào ${d}"`}
+function agRepoCmd(full,g){const d=agCmdDir(g);
+  return `d="$TMPDIR/sk_$$" && git clone -q --depth 1 https://github.com/${full}.git "$d" && mkdir -p ${d} && \\\n find "$d" -name SKILL.md -not -path '*/.git/*' | while read -r f; do s="$(dirname "$f")"; \\\n n="$(basename "$s")"; rm -rf "${d}/$n"; cp -r "$s" "${d}/$n"; echo "+ $n"; done; rm -rf "$d"`}
+function agSkillPrompt(s,g){return `Hãy cài Agent Skill "${s.name}" (repo ${s.source}) vào AntiGem, phạm vi ${g?"toàn cục":"dự án"} (${agDir(g)}). Chạy lệnh sau, rồi kiểm tra SKILL.md đã có và báo lại cho tôi:\n\n\`\`\`bash\n${agSkillCmd(s,g)}\n\`\`\`\n\nNguồn: https://github.com/${s.source}`}
+function agRepoPrompt(full,n,g){return `Hãy cài toàn bộ Agent Skills trong repo ${full}${n?` (khoảng ${n} skill)`:""} vào AntiGem, phạm vi ${g?"toàn cục":"dự án"} (${agDir(g)}). Chạy lệnh sau rồi liệt kê các skill đã cài:\n\n\`\`\`bash\n${agRepoCmd(full,g)}\n\`\`\``}
+function agBox(kind,key,title){
+  const s=kind==="skill"?DATA.find(x=>x.id===key):null;const a=kind==="repo"?(window.AGG||aggregate()).find(x=>x.r.full===key):null;
+  const cmd=s?agSkillCmd(s,agGlobal):agRepoCmd(key,agGlobal),pr=s?agSkillPrompt(s,agGlobal):agRepoPrompt(key,a?a.count:0,agGlobal);
+  return `<h3>${title}</h3><div class="card web" style="cursor:default"><div class="row"><div class="logo" style="width:30px;height:30px;font-size:14px">A</div><div><div class="name">AntiGem</div><div class="date">Dán yêu cầu vào khung chat AntiGem, agent sẽ chạy lệnh cài giúp bạn</div></div></div>
+  <div class="chips"><button class="chip ${agGlobal?"on":""}" data-ag="1:${kind}:${esc(key)}">🌐 Toàn cục</button><button class="chip ${!agGlobal?"on":""}" data-ag="0:${kind}:${esc(key)}">📁 Dự án</button></div>
+  <div class="date" style="font-family:ui-monospace,monospace">Thư mục: ${agDir(agGlobal)}</div>
+  <div class="row" style="margin-top:10px"><button class="btn p" data-copy="${esc(pr)}">⇪ Chép yêu cầu cho AntiGem</button><button class="btn" data-copy="${esc(cmd)}">Chép lệnh</button></div>${codeBox(cmd)}</div>`;
+}
+// ===== Tóm tắt bằng AI miễn phí (Pollinations.ai, không cần key) =====
+// Bản ẩn danh: 1 câu trả lời / 45 giây / IP. Có key (localStorage.polliKey) thì không giới hạn.
+async function aiCall(system,user,onWait){
+  for(let a=0;a<3;a++){
+    const h={"Content-Type":"application/json"};if(localStorage.polliKey)h.Authorization="Bearer "+localStorage.polliKey;
+    const r=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:h,body:JSON.stringify({model:"openai",temperature:.3,messages:[{role:"system",content:system},{role:"user",content:user}]})});
+    if(r.status===402||r.status===429){const t=await r.text();const m=t.match(/after (\d+)s/);if(!m&&!t.includes("FREE_LIMIT"))throw new Error("AI miễn phí đang quá tải, thử lại sau ít phút.");
+      if(a===2)throw new Error("AI miễn phí giới hạn 1 câu trả lời mỗi 45 giây. Thử lại sau ít giây.");
+      for(let s=Math.min(60,(m?+m[1]:45)+1);s>0;s--){onWait&&onWait(s);await new Promise(z=>setTimeout(z,1000))}continue}
+    if(!r.ok)throw new Error("AI HTTP "+r.status);
+    let t=(await r.json()).choices[0].message.content.trim();const hd=(t.split("\n").find(l=>l.startsWith("#"))||"").trim();if(hd){const i=t.indexOf(hd,t.indexOf(hd)+hd.length);if(i>0)t=t.slice(0,i).trim()}
+    return t}
+}
+// Từ điển Việt→Anh nhỏ để lọc ứng viên cho "Hỏi AI" (chỉ 1 lượt AI).
+const VI_EN={"thuyết trình":"presentation slide pptx","trình chiếu":"presentation slide pptx","tài liệu":"document docx doc","văn bản":"document text docx","bảng tính":"spreadsheet excel xlsx","báo cáo":"report",
+ "hình ảnh":"image","ảnh":"image photo","vẽ":"draw art canvas","thiết kế":"design","giao diện":"ui frontend design","web":"web","trang web":"website web","ứng dụng":"app","di động":"mobile android ios","điện thoại":"mobile android",
+ "kiểm thử":"test testing","thử nghiệm":"test","gỡ lỗi":"debug","lỗi":"bug error debug","bảo mật":"security audit","lỗ hổng":"vulnerability security","triển khai":"deploy","máy chủ":"server","cơ sở dữ liệu":"database sql",
+ "dữ liệu":"data","phân tích":"analysis analyze","biểu đồ":"chart plot visualization","khoa học":"science research","nghiên cứu":"research","tự động":"automation automate","quy trình":"workflow","email":"email","thư":"email",
+ "tiếp thị":"marketing","bán hàng":"sales","nội dung":"content writing","viết":"write writing","dịch":"translate","video":"video","âm thanh":"audio","giọng nói":"voice speech","nhạc":"music audio",
+ "mã":"code","lập trình":"code programming","git":"git","tìm kiếm":"search","học máy":"machine learning model","mô hình":"model","tóm tắt":"summarize summary","họp":"meeting","lịch":"calendar"};
+function viToEn(q){const l=q.toLowerCase();return Object.keys(VI_EN).filter(k=>l.includes(k)).map(k=>VI_EN[k]).join(" ")}
+async function aiPick(){
+  const q=$("#q").value.trim();const box=$("#aiPick");if(!box||q.length<3)return;
+  box.querySelector(".out").innerHTML=`<div class="skel" style="height:40px;margin-top:8px"></div><div class="date" id="aiWait"></div>`;
+  if(PICKC[q]){box.querySelector(".out").innerHTML=PICKC[q];return}
+  const SQ=smParse(q);
+  const cands=DATA.map(s=>[smScore(s,SQ),s]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]||b[1].stars-a[1].stars).slice(0,40).map(x=>x[1]);
+  if(!cands.length){box.querySelector(".out").innerHTML=`<div class="date" style="margin-top:6px">AI không tìm được skill phù hợp, thử mô tả khác.</div>`;return}
+  try{const ans=await aiCall('You recommend AI agent skills. Reply with ONLY a JSON array, no markdown fences: [{"i": <index>, "why": "<one short sentence in Vietnamese>"}] with at most 5 items, best first. Only pick items that truly fit.',
+      "User need: "+q+"\n\nCandidates:\n"+cands.map((s,i)=>`${i}. ${s.name} (${s.source}): ${(s.description||"").slice(0,150)}`).join("\n"),
+      s=>{const w=$("#aiWait");if(w)w.textContent=`Đang chờ lượt AI miễn phí… ${s}s`});
+    const j=ans.slice(ans.indexOf("["),ans.lastIndexOf("]")+1);const arr=JSON.parse(j||"[]");
+    const picks=arr.map(o=>[cands[o.i],o.why]).filter(x=>x[0]);
+    const html=picks.length?picks.map(([s,why],i)=>`<div class="card" data-id="${esc(s.id)}" style="margin:8px 0 0"><div class="name">${i+1}. ${esc(s.name)}</div><div class="src">${esc(s.source)}</div><div style="font-size:13px;margin-top:4px">${esc(why||"")}</div></div>`).join(""):`<div class="date" style="margin-top:6px">AI không tìm được skill phù hợp, thử mô tả khác.</div>`;
+    PICKC[q]=html;const b2=$("#aiPick");if(b2&&$("#q").value.trim()===q)b2.querySelector(".out").innerHTML=html;
+  }catch(e){box.querySelector(".out").innerHTML=`<div style="color:var(--warn);margin-top:6px">${esc(e.message||"Lỗi")}</div>`}
+}
+const AIC=JSON.parse(localStorage.aiCache||"{}");
+const AI_SYS="You are an expert on AI agent skills (SKILL.md, the open Agent Skills standard used by Claude Code, Codex, Gemini CLI, Antigravity, Cursor, Copilot…). Write ONLY in Vietnamese. Be concise, concrete and accurate; never invent features that are not in the input. Use short Markdown: '## ' headings and '- ' bullets, no tables, no code blocks.";
+function aiBoxHtml(key){const t=AIC[key];
+  return `<div class="card web" style="cursor:default;margin-top:12px" id="aiBox" data-key="${esc(key)}"><div class="row"><span style="font-size:18px">✨</span><div style="flex:1"><div class="name">Tóm tắt bằng AI</div><div class="date">Miễn phí · Pollinations.ai · Tiếng Việt</div></div>
+  ${t?`<button class="btn" data-copy="${esc(t)}">Chép</button><button class="btn" data-ai="1">↻ Tạo lại</button>`:""}</div>
+  <div id="aiOut">${t?`<div class="md" style="margin-top:8px">${md2html(t)}</div><div class="date" style="margin-top:6px">AI có thể sai, hãy đối chiếu với SKILL.md gốc.</div>`:`<button class="btn p" style="width:100%;margin-top:10px;padding:11px" data-ai="0">✨ Tóm tắt ngay</button>`}</div></div>`}
+async function aiRun(force){
+  const box=$("#aiBox");if(!box)return;const key=box.dataset.key;const out=$("#aiOut");
+  out.innerHTML=`<div class="skel" style="height:60px;margin-top:10px"></div><div class="date">AI đang đọc và tóm tắt…</div>`;
+  let user;
+  if(key.startsWith("skill:")){const s=DATA.find(x=>"skill:"+x.id===key);
+    let md="";try{md=await (await fetch(`https://raw.githubusercontent.com/${s.source}/${s.branch||"HEAD"}/${s.path}`)).text()}catch(e){}
+    user=`Summarize this agent skill for someone deciding whether to install it.\nSections (in Vietnamese): Summary (2-3 sentences) · When to use (3-5 bullets) · Key capabilities (3-6 bullets) · Requirements & caveats (omit if none).\n\nName: ${s.name}\nRepo: ${s.source}\nDescription: ${s.description}\n\nSKILL.md:\n${md.slice(0,9000)}`;
+  }else{const full=key.slice(5);const a=(window.AGG||aggregate()).find(x=>x.r.full===full)||{r:ghRes.find(x=>x.full===full)||{full},sk:[],cats:[]};const r=a.r;
+    user=`Summarize this GitHub repository of agent skills.\nSections (in Vietnamese): Overview (2-3 sentences) · Who it is for · Highlights (4-6 bullets naming the most useful skills) · Notes (license, maintenance, size).\n\nRepo: ${r.full}\nDescription: ${r.description||""}\nStars: ${r.stars||0}, license: ${r.license||"unknown"}, created: ${r.created||""}, last push: ${r.pushed||""}\nTopics: ${(r.topics||[]).join(", ")}\nSkill count: ${a.sk.length}\nCategories: ${a.cats.map(([c,n])=>catOf(c).name+": "+n).join(", ")}\n\nSkills:\n${a.sk.slice(0,80).map(x=>"- "+x.name+": "+(x.description||"").slice(0,160)).join("\n")||"(not indexed yet)"}`.slice(0,14000);}
+  try{const t=await aiCall(AI_SYS,user,s=>{const w=out.querySelector(".date");if(w)w.textContent=`Đang chờ lượt AI miễn phí… ${s}s`});AIC[key]=t;try{localStorage.aiCache=JSON.stringify(AIC)}catch(e){}
+    box.outerHTML=aiBoxHtml(key);
+  }catch(e){out.innerHTML=`<div style="color:var(--warn);margin-top:8px">${esc(e.message||"Lỗi")}</div><button class="btn p" style="width:100%;margin-top:10px" data-ai="1">Thử lại</button>`}
+}
+const RISK_VI={pipe_shell:"Tải script từ mạng rồi chạy thẳng (curl | sh)",rm_rf:"Có lệnh xoá đệ quy thư mục gốc / home (rm -rf)",sudo:"Dùng quyền quản trị (sudo)",
+ obfuscation:"Mã bị làm rối (base64 + eval/exec)",reverse_shell:"Dấu hiệu reverse shell (/dev/tcp, nc -e)",secrets:"Đụng tới khoá bí mật (~/.ssh, ~/.aws, .netrc…)"};
+// ===== Nhận diện thông minh khi gõ (cùng thuật toán với Smart.kt) =====
+const SM_VI={"thuyet trinh": "presentation slide pptx", "trinh chieu": "presentation slide pptx", "slide": "slide presentation pptx", "tai lieu": "document docx docs", "van ban": "document text docx", "bang tinh": "spreadsheet excel xlsx", "bao cao": "report", "hinh anh": "image", "anh": "image photo", "ve": "draw art canvas", "thiet ke": "design", "giao dien": "ui frontend design", "trang web": "website web", "ung dung": "app", "di dong": "mobile android ios", "dien thoai": "mobile android", "kiem thu": "test testing", "thu nghiem": "test", "go loi": "debug", "loi": "bug error debug", "sua loi": "fix bug debug", "bao mat": "security audit", "lo hong": "vulnerability security", "trien khai": "deploy", "may chu": "server", "co so du lieu": "database sql", "du lieu": "data", "phan tich": "analysis analyze", "bieu do": "chart plot visualization", "khoa hoc": "science research", "nghien cuu": "research", "tu dong": "automation automate", "quy trinh": "workflow", "thu dien tu": "email", "tiep thi": "marketing", "ban hang": "sales", "noi dung": "content writing", "viet": "write writing", "dich": "translate translation", "am thanh": "audio", "giong noi": "voice speech tts", "nhac": "music audio", "lap trinh": "code programming", "ma nguon": "code source", "tim kiem": "search", "hoc may": "machine learning model", "mo hinh": "model", "tom tat": "summarize summary", "cuoc hop": "meeting", "lich": "calendar", "hoa don": "invoice", "tro choi": "game gamedev", "phim": "video film", "chinh sua": "edit", "chuyen doi": "convert", "trich xuat": "extract", "tao": "create generate", "quan ly": "manage", "huong dan": "guide", "toi uu": "optimize performance", "kiem tra": "check review", "danh gia": "review assess", "ma": "code", "web": "web", "may tinh": "computer", "mang": "network", "dam may": "cloud"};
+const SM_SYN={"ppt": "pptx powerpoint presentation slide", "pptx": "powerpoint presentation slide", "slides": "slide presentation pptx", "excel": "xlsx spreadsheet", "xlsx": "excel spreadsheet", "word": "docx document", "docx": "word document", "test": "testing tests qa", "tests": "test testing", "qa": "test testing", "ui": "frontend design interface", "ux": "design usability", "db": "database sql", "sql": "database", "postgres": "postgresql database", "k8s": "kubernetes", "js": "javascript", "ts": "typescript", "py": "python", "ml": "machine learning model", "llm": "model ai prompt", "ai": "llm model", "seo": "search engine optimization", "img": "image", "image": "photo picture", "photo": "image", "vid": "video", "deploy": "deployment release ship", "bug": "debug error fix", "debug": "bug error", "doc": "documentation docs", "docs": "documentation document", "crawl": "scrape scraping crawler", "scrape": "scraping crawl", "chart": "plot visualization graph", "mail": "email", "auth": "authentication login oauth", "pay": "payment stripe", "game": "gamedev unity godot", "3d": "three blender", "react": "reactjs nextjs", "next": "nextjs", "vue": "vuejs", "android": "kotlin mobile", "ios": "swift mobile", "git": "github commit", "pr": "pull request review", "review": "code review audit", "security": "vulnerability audit", "pentest": "security penetration exploit", "tts": "speech voice", "ocr": "text recognition image", "pdf": "document", "mcp": "server tools", "agent": "agents subagent", "prompt": "prompting llm", "rag": "retrieval embedding"};
+const SM_STOP=new Set(["the", "and", "for", "with", "from", "that", "this", "want", "need", "how", "use", "can", "into", "using", "toi", "muon", "can", "lam", "cho", "mot", "cac", "nhung", "voi", "tu", "de", "va", "la", "co", "file", "the", "nao", "gi", "giup"]);
+const smStrip=s=>s.normalize("NFD").replace(/\p{Mn}+/gu,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase();
+let SM_VOCAB=null;
+function smVocab(){if(SM_VOCAB&&SM_VOCAB._n===DATA.length)return SM_VOCAB;const v=new Set();DATA.forEach(s=>(s.name+" "+s.skillId).toLowerCase().split(/[^a-z0-9]+/).forEach(t=>{if(t.length>=3)v.add(t)}));v._n=DATA.length;return SM_VOCAB=v}
+function smEdit(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];let best=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<best)best=c[j]}if(best>max)return max+1;p=c}return p[b.length]}
+function cleanGh(raw){
+  let s=(raw||"").trim();
+  if(/github\.com\//i.test(s)){s=s.split(/github\.com\//i)[1].split(/[?#]/)[0].replace(/^\/+|\/+$/g,"");const p=s.split("/").filter(Boolean);return p.length>=2?p[0]+"/"+p[1]:p.length===1?"@"+p[0]:""}
+  if(s.startsWith("@")&&!/\s/.test(s)&&s.length>=2)return "@"+s.slice(1).replace(/^\/+|\/+$/g,"");
+  if(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(s))return s;
+  return "";
+}
+function smParse(raw){
+  const gh=cleanGh(raw).toLowerCase();
+  if(gh)return {raw,groups:[],fix:{},exp:new Set([gh.replace(/^@/,"")]),gh};
+  const q=smStrip(raw.trim());if(!q)return {raw,groups:[],fix:{},exp:new Set(),gh:""};
+  const groups=[];let rest=" "+q+" ";
+  for(const k of Object.keys(SM_VI).sort((a,b)=>b.length-a.length)){if(rest.includes(" "+k+" ")){groups.push(new Set(SM_VI[k].split(" ")));rest=rest.split(" "+k+" ").join(" ")}}
+  const fix={};const V=smVocab();
+  for(const t0 of rest.split(/[^a-z0-9+#.]+/)){const t=t0.replace(/^\.+|\.+$/g,"");if(t.length<2||SM_STOP.has(t))continue;
+    const g=new Set([t]);(SM_SYN[t]||"").split(" ").filter(Boolean).forEach(x=>g.add(x));
+    const sf=t.length>=4&&!SM_SYN[t]?Object.keys(SM_SYN).find(k=>k.length>=3&&smEdit(t,k,1)<=1):null;
+    if(sf){fix[t]=sf;g.add(sf);SM_SYN[sf].split(" ").forEach(x=>g.add(x))}
+    else if(t.length>=4&&!V.has(t)&&![...V].some(v=>v.startsWith(t))){const max=t.length>=7?2:1;let best=null,bd=9;
+      for(const v of V){if(Math.abs(v.length-t.length)>max)continue;const d=smEdit(t,v,max);if(d<=max&&d<bd){bd=d;best=v}}
+      if(best){fix[t]=best;g.add(best);(SM_SYN[best]||"").split(" ").filter(Boolean).forEach(x=>g.add(x))}}
+    groups.push(g)}
+  const exp=new Set();groups.forEach(g=>g.forEach(x=>exp.add(x)));return {raw,groups,fix,exp,gh:""};
+}
+function smScore(s,q){
+  const src=s.source.toLowerCase(),owner=src.split("/")[0];
+  if(q.gh){if(q.gh.startsWith("@")){const u=q.gh.slice(1);return owner===u?40:owner.startsWith(u)?24:owner.includes(u)?12:0}
+    return src===q.gh?50:src.startsWith(q.gh)?30:src.includes(q.gh)?15:0}
+  if(!q.groups.length)return 1;const n=(s.name+" "+s.skillId).toLowerCase(),nt=new Set(n.split(/[^a-z0-9]+/)),d=(s.description||"").toLowerCase();
+  let sc=0,hit=0;for(const g of q.groups){let b=0;for(const w of g){const v=owner===w?15:nt.has(w)?12:(owner.startsWith(w)&&w.length>=3)?9:n.includes(w)?8:src.includes(w)?4:(w.length>2&&d.includes(w))?2:0;if(v>b)b=v}if(b>0){hit++;sc+=b}}
+  const need=q.groups.length<=2?1:Math.ceil(q.groups.length/2);return hit>=need?sc+hit*5:0;
+}
+function smIntents(q){if(!q.exp.size)return [[],[]];const t=[...q.exp].join(" ");
+  const rank=rs=>rs.filter(r=>r.kw.length).map(r=>[r,r.rx.filter(x=>x.test(t)).length]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  return [rank(CATS).slice(0,2),rank(FNS).slice(0,1)]}
+function smSuggest(raw){const q=smStrip(raw.trim());if(q.length<2)return [];const last=q.split(" ").pop().replace(/^@/,"");if(last.length<2)return [];
+  const out=new Set();const owners=[...new Set(REPOS.map(r=>r.full.split("/")[0]))];
+  if(raw.trim().startsWith("@")){owners.filter(o=>o.toLowerCase().startsWith(last)||o.toLowerCase().includes(last)).slice(0,6).forEach(o=>out.add("@"+o));return [...out].filter(x=>x.toLowerCase()!==raw.trim().toLowerCase()).slice(0,6)}
+  owners.filter(o=>o.toLowerCase().startsWith(last)).slice(0,2).forEach(o=>out.add("@"+o));
+  DATA.filter(s=>s.name.toLowerCase().startsWith(last)).sort((a,b)=>b.stars-a.stars).slice(0,5).forEach(s=>out.add(s.name));
+  REPOS.filter(r=>r.full.split("/")[1].toLowerCase().startsWith(last)||r.full.toLowerCase().startsWith(last)).slice(0,2).forEach(r=>out.add(r.full));
+  if(out.size<6)DATA.filter(s=>s.name.toLowerCase().includes(last)&&!out.has(s.name)).sort((a,b)=>b.stars-a.stars).slice(0,6-out.size).forEach(s=>out.add(s.name));
+  return [...out].filter(x=>x.toLowerCase()!==raw.trim().toLowerCase()).slice(0,6)}
+function webFallback(q,repo,empty){
+  const g="https://www.google.com/search?q="+encodeURIComponent(repo?`${q} agent skills github repo`:`"${q}" agent skill SKILL.md`);
+  const gh=repo?`https://github.com/search?type=repositories&s=stars&q=${encodeURIComponent(q+" skills")}`:`https://github.com/search?type=code&q=${encodeURIComponent(q+" path:SKILL.md")}`;
+  return `<div class="card ${empty?"web":""}" style="cursor:default"><div class="name">${empty?`Không có “${esc(q)}” trong thư viện`:"Chưa thấy thứ bạn cần?"}</div>
+  <div class="date" style="margin:2px 0 10px">${empty?"Thử tìm trên web, nếu thấy repo phù hợp hãy thêm vào chỉ mục.":"Tìm thêm ngoài thư viện:"}</div>
+  <div class="row" style="flex-wrap:wrap"><a class="btn p" href="${g}" target="_blank" rel="noopener" style="text-decoration:none">G&nbsp; Tìm trên Google</a>
+  <a class="btn" href="${gh}" target="_blank" rel="noopener" style="text-decoration:none">GitHub</a>${repo?"":`<a class="btn" href="https://skills.sh/?q=${encodeURIComponent(q)}" target="_blank" rel="noopener" style="text-decoration:none">skills.sh</a>`}</div></div>`;
+}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let safeOnly=false,repoByUser=false;
+let DATA=[],CATS=[],FNS=[],REPOS=[],tab="all",vendor="Tất cả",cat="",fn="",src="",tf=0,sort=0,rsort=0,ghRes=[],ghState="",ghQ=null,plat=localStorage.plat||"claude-code";
+const REPO_SORT=["Nhiều skill","Nhiều sao","Mới cập nhật","Skill mới nhất","Tên A→Z"];
+const fmtN=n=>n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?(n/1e3).toFixed(1)+"K":String(n||0);
+const ghH=()=>localStorage.ghToken?{Authorization:"Bearer "+localStorage.ghToken}:{};
+document.addEventListener("click",e=>{if(e.target.id==="ghTokSave"){localStorage.ghToken=$("#ghTok").value.trim();toast("Đã lưu GitHub token")}
+  if(e.target.id==="poKeySave"){localStorage.polliKey=$("#poKey").value.trim();toast("Đã lưu key")}
+  if(e.target.id==="checkUpd"){const r=($("#updRepo").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\/$/,""))||"nguyenthanhmrt/SkillHub";localStorage.updateRepo=r;const out=$("#updOut");out.textContent="Đang kiểm tra…";
+    fetch(`https://api.github.com/repos/${r}/releases/latest`,{headers:ghH()}).then(async res=>{
+      if(res.status===404)throw new Error("Chưa có bản phát hành nào trên "+r);if(!res.ok)throw new Error("HTTP "+res.status);
+      const d=await res.json(),v=(d.tag_name||"").replace(/^v/i,""),cur="1.11.0";
+      const cmp=(a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)-(y[i]||0)}return 0};
+      const apk=(d.assets||[]).find(a=>/\.apk$/i.test(a.name));
+      out.innerHTML=cmp(v,cur)>0?`<span style="color:var(--primary)">Có bản mới v${esc(v)}!</span> ${apk?`<a class="src" href="${esc(apk.browser_download_url)}" target="_blank">Tải APK ↗</a>`:`<a class="src" href="${esc(d.html_url)}" target="_blank">Xem trên GitHub ↗</a>`}`:`<span style="color:var(--primary)">✓ Đang dùng bản mới nhất (v${cur})</span>`;
+    }).catch(err=>{out.innerHTML=`<span style="color:var(--warn)">${esc(err.message||"Lỗi")}</span>`})}});
+const ghRepo=(i,v)=>({full:i.full_name,vendor:v,description:(i.description||"").slice(0,300),stars:i.stargazers_count||0,forks:i.forks_count||0,
+  license:(i.license&&i.license.spdx_id&&i.license.spdx_id!=="NOASSERTION")?i.license.spdx_id:"",pushed:(i.pushed_at||"").slice(0,10),created:(i.created_at||"").slice(0,10),topics:(i.topics||[]).slice(0,8)});
+function aggregate(){
+  const by={};DATA.forEach(s=>(by[s.source.toLowerCase()]||(by[s.source.toLowerCase()]=[])).push(s));
+  const known=new Set(REPOS.map(r=>r.full.toLowerCase()));
+  const extraR=JSON.parse(localStorage.extraRepos||"[]").filter(r=>!known.has(r.full.toLowerCase()));extraR.forEach(r=>known.add(r.full.toLowerCase()));
+  const rs=REPOS.concat(extraR);
+  Object.keys(by).forEach(k=>{if(!known.has(k)&&/^[\w-]+\/[\w.-]+$/.test(k))rs.push({full:by[k][0].source,vendor:by[k][0].vendor,description:"",stars:by[k][0].stars||0,topics:[]})});
+  return rs.map(r=>{const sk=by[r.full.toLowerCase()]||[];const cc={};sk.forEach(s=>cc[s.category]=(cc[s.category]||0)+1);
+    const ds=sk.map(s=>s.created).filter(Boolean).sort();
+    return {r,sk,count:sk.length,cats:Object.entries(cc).sort((a,b)=>b[1]-a[1]),first:ds[0]||"",last:ds[ds.length-1]||""}});
+}
+const TIME_OPTS=["Mọi lúc","7 ngày qua","30 ngày qua","90 ngày qua","12 tháng qua"],TIME_DAYS=[0,7,30,90,365];
+const SORT_OPTS=["Liên quan nhất","Mới phát hành","Mới cập nhật","Nhiều sao nhất","Tên A→Z"];
+const viDate=d=>d&&d.length===10?`${d.slice(8)}/${d.slice(5,7)}/${d.slice(0,4)}`:"Không rõ";
+const catOf=id=>CATS.find(c=>c.id===id)||CATS[CATS.length-1]||{icon:"",name:""};
+const fnOf=id=>FNS.find(f=>f.id===id);
+// Cùng thuật toán với tools/build_index.py và Classifier (Kotlin): tên x3 + mô tả + repo
+function classify(s){
+  const name=(s.name+" "+s.skillId).toLowerCase().replace(/[-_]/g," "),desc=(s.description||"").toLowerCase(),src=s.source.toLowerCase();
+  const hits=(rx,t)=>rx.filter(r=>r.test(t)).length;
+  let best="other",bs=0;
+  for(const c of CATS){if(!c.kw.length)continue;const sc=3*hits(c.rx,name)+hits(c.rx,desc)+hits(c.rx,src);if(sc>bs){best=c.id;bs=sc}}
+  s.category=best;
+  s.functions=FNS.map(f=>[3*hits(f.rx,name)+hits(f.rx,desc),f.id]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]);
+  return s;
+}
+let favs=new Set(JSON.parse(localStorage.favs||"[]"));
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),1600)};
+const copy=t=>{(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast("Đã sao chép"),()=>{const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove();toast("Đã sao chép")})};
+
+async function load(){
+  try{
+    const r=await fetch("skills.json");const d=await r.json();
+    DATA=d.skills;window.GEN=d.generated;REPOS=d.repos||[];
+    CATS=(d.categories||[]).map(c=>({...c,rx:c.kw.map(k=>new RegExp(k))}));FNS=(d.functions||[]).map(f=>({...f,rx:f.kw.map(k=>new RegExp(k))}));
+  }catch(e){DATA=[];}
+  const extra=JSON.parse(localStorage.extra||"[]");
+  const ids=new Set(DATA.map(s=>s.id));extra.forEach(s=>{if(!ids.has(s.id))DATA.push(CATS.length?classify(s):s)});
+  render();
+}
+function vendors(){const m={};DATA.forEach(s=>m[s.vendor]=(m[s.vendor]||0)+1);return ["Tất cả",...Object.keys(m).sort((a,b)=>m[b]-m[a])]}
+function chips(){
+  if(tab!=="all"){$("#chips").innerHTML="";$("#filters").innerHTML="";return}
+  const cc={};DATA.forEach(s=>cc[s.category]=(cc[s.category]||0)+1);
+  $("#chips").innerHTML=`<button class="chip ${!cat?"on":""}" data-c="">Tất cả</button>`+CATS.filter(c=>cc[c.id]).map(c=>`<button class="chip ${c.id===cat?"on":""}" data-c="${c.id}">${c.icon} ${esc(c.name)} ${cc[c.id]}</button>`).join("");
+  const sel=(id,label,opts,val,act)=>`<select id="${id}" class="${act?"act":""}">${opts.map((o,i)=>`<option value="${i}" ${i===val?"selected":""}>${label}: ${esc(o)}</option>`).join("")}</select>`;
+  const vs=vendors();
+  $("#filters").innerHTML=sel("fFn","Chức năng",["Tất cả",...FNS.map(f=>f.name)],fn?FNS.findIndex(f=>f.id===fn)+1:0,!!fn)
+    +sel("fTime","Phát hành",TIME_OPTS,tf,tf>0)+sel("fSort","Sắp xếp",SORT_OPTS,sort,sort>0)+sel("fVen","Nguồn",vs,vs.indexOf(vendor),vendor!=="Tất cả")
+    +`<button class="chip ${safeOnly?"on":""}" id="fSafe">🛡 An toàn</button>`
+    +(src?`<button class="chip on" id="fSrc">Repo: ${esc(src)} ✕</button>`:"")
+    +(cat||fn||tf||sort||src||vendor!=="Tất cả"?`<button class="chip" id="fClear" style="color:var(--warn)">✕ Xoá lọc</button>`:"");
+  const fs=$("#fSrc");if(fs)fs.onclick=()=>{src="";render()};
+  $("#fSafe").onclick=()=>{safeOnly=!safeOnly;render()};
+  $("#fFn").onchange=e=>{const i=+e.target.value;fn=i?FNS[i-1].id:"";render()};
+  $("#fTime").onchange=e=>{tf=+e.target.value;render()};
+  $("#fSort").onchange=e=>{sort=+e.target.value;render()};
+  $("#fVen").onchange=e=>{vendor=vs[+e.target.value];render()};
+  const fc=$("#fClear");if(fc)fc.onclick=()=>{cat=fn=src="";tf=sort=0;vendor="Tất cả";render()};
+}
+function score(s,q){
+  if(!q)return 1;const n=s.name.toLowerCase(),d=(s.description||"").toLowerCase(),src=s.source.toLowerCase();
+  let sc=0;for(const w of q.split(/\s+/)){if(!w)continue;
+    if(n===w)sc+=10;else if(n.includes(w))sc+=6;else if(src.includes(w))sc+=3;else if(d.includes(w))sc+=2;else return 0}
+  return sc;
+}
+function card(s){
+  return `<div class="card" data-id="${esc(s.id)}"><div class="row"><div><div class="name">${esc(s.name)}</div><div class="src">${esc(s.source)}</div></div>
+  <button class="star ${favs.has(s.id)?"on":""}" data-star="${esc(s.id)}" aria-label="Lưu">★</button></div>
+  <div class="desc">${esc(s.description||"Chưa có mô tả")}</div>
+  <div class="row" style="margin-top:8px;flex-wrap:wrap">${s.category?`<span class="tag cat">${catOf(s.category).icon} ${esc(catOf(s.category).name)}</span>`:""}${(s.functions||[]).slice(0,2).map(f=>fnOf(f)?`<span class="tag">${esc(fnOf(f).name)}</span>`:"").join("")}</div>
+  <div class="row" style="margin-top:6px;flex-wrap:wrap"><span class="tag">${esc(s.vendor)}</span>${s.stars?`<span class="tag" style="color:var(--warn)">★ ${fmtN(s.stars)}</span>`:""}${s.installs?`<span class="tag">⤓ ${fmtN(s.installs)}</span>`:""}${(s.risks||[]).length?`<span class="tag" style="color:var(--warn)">⚠ ${s.risks.length}</span>`:""}${s.created?`<span class="date">Phát hành ${viDate(s.created)}</span>`:""}</div></div>`
+}
+function render(){
+  chips();const q=$("#q").value.trim().toLowerCase();const m=$("#main");
+  if(tab!=="repo")$("#q").placeholder="Tìm skill: pdf, react, design, test…";
+  if(tab==="plat"){m.innerHTML=platPage();return}
+  if(tab==="cats"){m.innerHTML=catsPage();return}
+  if(tab==="repo"){m.innerHTML=repoPage(q);bindRepo();ghSearch(q);return}
+  const since=tf?new Date(Date.now()-TIME_DAYS[tf]*864e5).toISOString().slice(0,10):"";
+  const all=tab==="all";const SQ=smParse($("#q").value);
+  let list=DATA.filter(s=>tab!=="fav"||favs.has(s.id))
+    .filter(s=>!all||((vendor==="Tất cả"||s.vendor===vendor)&&(!cat||s.category===cat)&&(!fn||(s.functions||[]).includes(fn))&&(!src||s.source.toLowerCase()===src.toLowerCase())&&(!safeOnly||!(s.risks||[]).length)&&(!since||(s.created||"")>=since)))
+    .map(s=>[all?smScore(s,SQ):score(s,q),s]).filter(x=>x[0]>0);
+  const by=k=>(a,b)=>(b[1][k]||"")>(a[1][k]||"")?1:(b[1][k]||"")<(a[1][k]||"")?-1:0;
+  list.sort(all&&sort===1?by("created"):all&&sort===2?by("updated"):all&&sort===3?(a,b)=>b[1].stars-a[1].stars:all&&sort===4?(a,b)=>a[1].name.localeCompare(b[1].name):(a,b)=>b[0]-a[0]||by("created")(a,b));
+  list=list.map(x=>x[1]);
+  const head=`<div class="stat">${list.length} skill${tab==="all"?` · chỉ mục ${esc(window.GEN||"")}`:""}</div>`;
+  let smart="";
+  if(all&&q){const [ic,ifn]=smIntents(SQ);const sg=smSuggest($("#q").value);const fx=Object.keys(SQ.fix).length?Object.entries(SQ.fix).reduce((a,[k,v])=>a.replace(k,v),smStrip($("#q").value)):"";
+    if(fx||ic.length||ifn.length||sg.length)smart=`<div style="margin:4px 0 10px">${fx?`<div class="date" style="margin-bottom:6px">Có phải bạn muốn tìm: <a class="src" style="cursor:pointer;font-weight:600" data-setq="${esc(fx)}">${esc(fx)}</a></div>`:""}
+    ${ic.length||ifn.length?`<div class="chips" style="padding:0 0 6px"><span class="date" style="align-self:center">✨ AI hiểu là:</span>${ic.map(c=>`<button class="chip ${cat===c.id?"on":""}" data-c="${cat===c.id?"":c.id}">${c.icon} ${esc(c.name)}</button>`).join("")}${ifn.map(f=>`<button class="chip ${fn===f.id?"on":""}" data-sfn="${fn===f.id?"":f.id}">${esc(f.name)}</button>`).join("")}</div>`:""}
+    ${sg.length?`<div class="chips" style="padding:0"><span class="date" style="align-self:center">Gợi ý:</span>${sg.map(x=>`<button class="chip" data-setq="${esc(x)}">${esc(x)}</button>`).join("")}</div>`:""}</div>`}
+  const pick=tab==="all"&&q.length>=3?`<div class="card web" id="aiPick" style="cursor:default"><div class="row"><span style="font-size:16px">✨</span><div style="flex:1"><div class="name" style="font-size:14px">Hỏi AI chọn skill</div><div class="date">Mô tả việc cần làm bằng câu bình thường, AI chọn 5 skill hợp nhất</div></div><button class="btn p" id="aiPickBtn">${PICKC[$("#q").value.trim()]?"↻ Hỏi lại":"Hỏi"}</button></div><div class="out">${PICKC[$("#q").value.trim()]||""}</div></div>`:"";
+  m.innerHTML=smart+pick+head+(list.length?list.slice(0,300).map(card).join(""):`<div class="empty">${tab==="fav"?"Chưa lưu skill nào. Nhấn ★ để lưu.":"Không tìm thấy skill phù hợp."}</div>`)
+   +(tab==="all"&&q?webFallback(q,false,!list.length):"")
+   +(tab==="all"?`<div class="card" id="addRepo" style="text-align:center;color:var(--accent)">＋ Thêm repo GitHub chứa skill</div>`:"");
+}
+document.addEventListener("click",e=>{if(e.target.id==="aiPickBtn"){delete PICKC[$("#q").value.trim()];aiPick()}
+  const sq=e.target.closest("[data-setq]");if(sq){$("#q").value=sq.dataset.setq;render()}
+  const sf=e.target.closest("[data-sfn]");if(sf){fn=sf.dataset.sfn;render()}});
+// Tự hỏi AI khi gõ một câu ≥ 4 từ rồi dừng tay 1,8 giây (tắt bằng localStorage.aiAutoPick="0").
+const PICKC={};let autoT;
+document.addEventListener("input",e=>{if(e.target.id!=="q")return;clearTimeout(autoT);const v=e.target.value.trim();
+  if(localStorage.aiAutoPick==="0"||tab!=="all"||v.split(/\s+/).length<4||PICKC[v])return;autoT=setTimeout(()=>{if($("#q").value.trim()===v)aiPick()},1800)});
+function catsPage(){
+  const cc={},fc={},mc={};DATA.forEach(s=>{cc[s.category]=(cc[s.category]||0)+1;(s.functions||[]).forEach(f=>fc[f]=(fc[f]||0)+1);if(s.created)mc[s.created.slice(0,7)]=(mc[s.created.slice(0,7)]||0)+1});
+  const fmax=Math.max(1,...Object.values(fc));const months=Object.keys(mc).sort().slice(-12);const mmax=Math.max(1,...months.map(m=>mc[m]));
+  const recent=DATA.filter(s=>s.created).sort((a,b)=>b.created>a.created?1:-1).slice(0,15);
+  return `<h3 style="margin-top:6px">Phân loại</h3><div class="grid2">${CATS.filter(c=>cc[c.id]).map(c=>`<div class="card" style="margin:0" data-pick="cat:${c.id}"><div style="font-size:22px">${c.icon}</div><div class="name" style="font-size:14px">${esc(c.name)}</div><div class="date">${cc[c.id]} skill</div></div>`).join("")}</div>
+  <h3>Chức năng</h3><div class="card" style="cursor:default">${FNS.slice().sort((a,b)=>(fc[b.id]||0)-(fc[a.id]||0)).map(f=>`<div data-pick="fn:${f.id}" style="cursor:pointer;margin:6px 0"><div class="row"><span style="flex:1;font-size:13.5px">${esc(f.name)}</span><span class="date">${fc[f.id]||0}</span></div><div class="bar"><i style="width:${100*(fc[f.id]||0)/fmax}%"></i></div></div>`).join("")}</div>
+  <h3>Số skill phát hành theo tháng</h3><div class="chart">${months.map(m=>`<div>${mc[m]}<b style="height:${Math.max(2,80*mc[m]/mmax)}px"></b>${m.slice(5)}/${m.slice(2,4)}</div>`).join("")}</div>
+  <div class="row"><h3 style="flex:1">Mới phát hành</h3><a class="src" style="cursor:pointer;margin-top:12px" data-pick="sort:1">Xem tất cả →</a></div>${recent.map(card).join("")}`;
+}
+function repoCard(r,a){
+  const pal=["var(--primary)","var(--accent)","var(--warn)","#F472B6","#A78BFA","var(--muted)"];
+  return `<div class="card" data-repo="${esc(r.full)}"><div class="row"><div style="flex:1"><div class="name">${esc(r.full.split("/")[1])}</div><div class="src">${esc(r.full.split("/")[0])} · ${esc(r.vendor)}</div></div>
+  ${a?`<div style="text-align:right"><div style="font-weight:700;font-size:18px;color:var(--primary)">${a.count}</div><div class="date">skill</div></div>`:""}</div>
+  ${r.description?`<div class="desc" style="-webkit-line-clamp:2">${esc(r.description)}</div>`:""}
+  ${a&&a.cats.length?`<div style="display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:8px">${a.cats.slice(0,6).map(([c,n],i)=>`<i style="flex:${n};background:${pal[i]}"></i>`).join("")}</div>
+   <div class="date" style="margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.cats.slice(0,3).map(([c,n])=>`${catOf(c).icon} ${esc(catOf(c).name)} ${n}`).join("  ")}</div>`:""}
+  <div class="row" style="margin-top:8px">${r.stars?`<span class="tag" style="color:var(--warn)">★ ${fmtN(r.stars)}</span>`:""}${r.license?`<span class="tag">${esc(r.license)}</span>`:""}${r.pushed?`<span class="date">Cập nhật ${viDate(r.pushed)}</span>`:""}</div></div>`;
+}
+function repoPage(q){
+  const agg=aggregate();window.AGG=agg;const raw=$("#q").value.trim(),gh=cleanGh(raw).toLowerCase(),um=repoByUser||gh.startsWith("@");
+  let list=agg.filter(a=>!q||(gh.includes("/")?a.r.full.toLowerCase().includes(gh):um?a.r.full.split("/")[0].toLowerCase().includes((gh||q).replace(/^@/,"")):q.split(/\s+/).every(w=>a.r.full.toLowerCase().includes(w)||(a.r.description||"").toLowerCase().includes(w)||a.r.vendor.toLowerCase().includes(w)||(a.r.topics||[]).some(t=>t.includes(w)))));
+  const k=[a=>a.count,a=>a.r.stars||0,a=>a.r.pushed||"",a=>a.last,null][rsort];
+  list.sort(k?(x,y)=>k(y)>k(x)?1:k(y)<k(x)?-1:0:(x,y)=>x.r.full.localeCompare(y.r.full));
+  const known=new Set(agg.map(a=>a.r.full.toLowerCase()));
+  const extra=ghRes.filter(r=>!known.has(r.full.toLowerCase()));
+  const stat=(v,l)=>`<div style="flex:1;text-align:center"><div style="font-weight:700;font-size:18px;color:var(--primary)">${v}</div><div class="date">${l}</div></div>`;
+  const ghTitle=!q?"Nổi bật trên GitHub · topic agent-skills":gh.includes("/")?`Repo ${gh} trên GitHub`:um?`Repo của @${(gh||q).replace(/^@/,"").split(" ")[0]} trên GitHub`:"Tìm trên GitHub";
+  return `<div class="chips" style="padding:4px 0 8px"><button class="chip ${!repoByUser?"on":""}" id="rmKw">🔍 Theo từ khoá</button><button class="chip ${repoByUser?"on":""}" id="rmUser">👤 Theo tên GitHub</button></div>
+  <div class="card" style="display:flex;cursor:default">${stat(agg.length,"repo")}${stat(fmtN(agg.reduce((s,a)=>s+a.count,0)),"skill")}${stat(fmtN(agg.reduce((s,a)=>s+(a.r.stars||0),0)),"tổng sao")}${stat(new Set(agg.map(a=>a.r.vendor)).size,"nguồn")}</div>
+  <div class="row" style="margin:10px 0"><b style="flex:1;font-size:14.5px">Tổng hợp repo trong chỉ mục (${list.length})</b>
+  <div class="filters" style="padding:0"><select id="rSort" class="${rsort?"act":""}">${REPO_SORT.map((o,i)=>`<option value="${i}" ${i===rsort?"selected":""}>Xếp: ${o}</option>`).join("")}</select></div></div>
+  ${list.map(a=>repoCard(a.r,a)).join("")}
+  <div class="row" style="margin:14px 0 8px"><b style="font-size:14.5px">${esc(ghTitle)}</b>
+  <span class="date">${ghState==="loading"?"đang tìm…":ghState||extra.length+" repo"}</span></div>
+  ${extra.map(r=>repoCard(r,null)).join("")}${q?webFallback(q,true,!list.length&&!extra.length&&ghState!=="loading"):""}`;
+}
+let ghT;
+function bindRepo(){const s=$("#rSort");if(s)s.onchange=e=>{rsort=+e.target.value;render()};
+  const k=$("#rmKw"),u=$("#rmUser");if(k)k.onclick=()=>{repoByUser=false;ghQ=null;render()};if(u)u.onclick=()=>{repoByUser=true;ghQ=null;render()};
+  $("#q").placeholder=tab==="repo"?"Tìm repo, @tên-github hoặc owner/repo…":"Tìm skill, @tên-github hoặc owner/repo…"}
+function ghSearch(q){
+  const key=(repoByUser?"u:":"k:")+q;
+  if(key===ghQ)return;ghQ=key;clearTimeout(ghT);ghRes=[];ghState="";
+  if(q&&q.length<2)return;
+  ghT=setTimeout(async()=>{
+    ghState="loading";if(tab==="repo"){$("#main").innerHTML=repoPage(q);bindRepo()}
+    try{const clean=cleanGh($("#q").value);
+      const query=!q?"topic:agent-skills":clean.includes("/")?`repo:${clean}`:clean.startsWith("@")?`user:${clean.slice(1)}`:repoByUser?`user:${q.replace(/^@/,"").split(" ")[0]}`:`${q} skills in:name,description,topics`;
+      const r=await fetch(`https://api.github.com/search/repositories?sort=stars&per_page=30&q=${encodeURIComponent(query)}`,{headers:ghH()});
+      if(r.status===403||r.status===429)throw new Error("Hết hạn mức tìm kiếm GitHub (10 lượt/phút)");
+      const d=await r.json();ghRes=(d.items||[]).map(i=>ghRepo(i,"GitHub"));ghState="";
+    }catch(e){ghState=e.message||"Không tìm được"}
+    if(tab==="repo"&&ghQ===key){$("#main").innerHTML=repoPage(q);bindRepo()}
+  },q?600:0);
+}
+function openRepo(full){
+  const agg=aggregate();let a=agg.find(x=>x.r.full.toLowerCase()===full.toLowerCase());
+  const r=a?a.r:ghRes.find(x=>x.full===full);if(!r)return;
+  if(!a)a={r,sk:[],count:0,cats:[],first:"",last:""};
+  const p=PLATFORMS.find(x=>x.id===plat)||PLATFORMS[0];
+  const fc={};a.sk.forEach(s=>(s.functions||[]).forEach(f=>fc[f]=(fc[f]||0)+1));
+  const stat=(v,l)=>`<div style="flex:1;text-align:center"><div style="font-weight:700;font-size:18px;color:var(--primary)">${v}</div><div class="date">${l}</div></div>`;
+  const cmax=Math.max(1,...a.cats.map(c=>c[1]));
+  const sh=$("#sheet");
+  sh.innerHTML=`<div class="top"><button class="btn" id="back">← Quay lại</button><div style="flex:1"></div><a class="btn" href="https://github.com/${esc(r.full)}" target="_blank" rel="noopener" style="text-decoration:none">GitHub ↗</a></div>
+  <div class="body"><h2>${esc(r.full)}</h2><div class="src">${esc(r.vendor)}</div>${r.description?`<p style="color:var(--muted)">${esc(r.description)}</p>`:""}
+  <div class="card" style="display:flex;cursor:default">${stat(a.count,"skill")}${stat(fmtN(r.stars),"sao")}${stat(fmtN(r.forks),"fork")}${stat(a.cats.length,"nhóm")}</div>
+  ${aiBoxHtml("repo:"+r.full)}
+  <h3>Thông tin</h3><div class="info"><div><span>Tạo repo</span><span>${viDate(r.created)}</span></div><div><span>Cập nhật</span><span>${viDate(r.pushed)}</span></div>
+   <div><span>Skill đầu tiên</span><span>${viDate(a.first)}</span></div><div><span>Skill mới nhất</span><span>${viDate(a.last)}</span></div><div><span>Giấy phép</span><span>${esc(r.license||"—")}</span></div></div>
+  ${(r.topics||[]).length?`<h3>Chủ đề</h3><div class="row" style="flex-wrap:wrap">${r.topics.map(t=>`<span class="tag cat">#${esc(t)}</span>`).join("")}</div>`:""}
+  ${agBox("repo",r.full,"Cài cả repo vào AntiGem")}
+  <h3>Cài cả repo cho ${esc(p.name)}</h3>${codeBox(`npx skills add ${r.full} -a ${p.id}`)}
+  ${a.count?`<h3>Phân bố theo nhóm</h3><div class="card" style="cursor:default">${a.cats.map(([c,n])=>`<div data-pick="cat:${c}" style="cursor:pointer;margin:6px 0"><div class="row"><span style="flex:1;font-size:13.5px">${catOf(c).icon} ${esc(catOf(c).name)}</span><span class="date">${n}</span></div><div class="bar"><i style="width:${100*n/cmax}%;background:var(--accent)"></i></div></div>`).join("")}</div>
+   ${Object.keys(fc).length?`<h3>Chức năng chính</h3><div class="row" style="flex-wrap:wrap">${Object.entries(fc).sort((x,y)=>y[1]-x[1]).slice(0,6).map(([f,n])=>fnOf(f)?`<span class="tag">${esc(fnOf(f).name)} · ${n}</span>`:"").join("")}</div>`:""}
+   <div class="row"><h3 style="flex:1">${a.count} skill</h3><a class="src" style="cursor:pointer;margin-top:12px" data-pick="src:${esc(r.full)}">Lọc trong Khám phá →</a></div>
+   ${a.sk.slice().sort((x,y)=>(y.created||"")>(x.created||"")?1:-1).map(card).join("")}`
+  :`<button class="btn p" style="width:100%;padding:12px" id="scanRepo">＋ Quét & thêm repo vào chỉ mục</button><p class="date">Repo chưa có trong chỉ mục. Quét để liệt kê mọi SKILL.md (tốn ~2 lượt GitHub API).</p>`}</div>`;
+  sh.classList.add("open");sh.scrollTop=0;history.pushState({s:1},"");
+  const b=$("#scanRepo");if(b)b.onclick=()=>{localStorage.extraRepos=JSON.stringify(JSON.parse(localStorage.extraRepos||"[]").filter(x=>x.full!==r.full).concat({...r,vendor:"Repo của tôi"}));history.back();addRepo(r.full)};
+}
+function platPage(){
+  return uiPanel()+`<h3>Khoá truy cập (tuỳ chọn)</h3><div class="card set" style="cursor:default">
+  <div class="date">GitHub token: không có 60 lượt/giờ, có token 5.000 lượt/giờ (chỉ cần quyền đọc public repo).</div>
+  <div class="row" style="margin-top:6px"><input id="ghTok" type="password" placeholder="github_pat_…" value="${esc(localStorage.ghToken||"")}" style="flex:1;background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px"><button class="btn" id="ghTokSave">Lưu</button></div>
+  <div class="date" style="margin-top:10px">Pollinations API key: bản ẩn danh 1 câu trả lời AI mỗi 45 giây; có key (đăng ký miễn phí tại enter.pollinations.ai) thì không giới hạn.</div>
+  <div class="row" style="margin-top:6px"><input id="poKey" type="password" placeholder="Pollinations API key" value="${esc(localStorage.polliKey||"")}" style="flex:1;background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px"><button class="btn" id="poKeySave">Lưu</button></div></div>
+  <h3>Nền tảng mặc định để tạo lệnh cài</h3>
+  <div class="plat">${PLATFORMS.map(p=>`<div class="card" data-plat="${p.id}" style="${p.id===plat?"border-color:var(--primary)":""}"><div class="name">${p.name}</div><div class="src" style="color:var(--muted)">${p.proj}</div></div>`).join("")}</div>
+  <h3>Agent Skills là gì?</h3><div class="md"><p>Một <b>skill</b> là thư mục có file <code>SKILL.md</code> (frontmatter <code>name</code> + <code>description</code>) kèm script/tài liệu. Chuẩn mở này dùng chung cho Claude, Codex, Gemini CLI, Antigravity, Cursor, Copilot…: agent tự đọc mô tả và nạp skill khi phù hợp.</p>
+  <p>Cài nhanh mọi nền tảng bằng CLI chính thức:</p><pre><code>npx skills add &lt;owner/repo&gt; --skill &lt;tên&gt; -a &lt;nền-tảng&gt;</code></pre>
+  <p>Hoặc chép thư mục skill vào đường dẫn của nền tảng (bảng trên).</p></div>
+  <h3>Giới thiệu & Cập nhật</h3><div class="card" style="cursor:default"><div class="row"><div class="logo">S</div><div><div class="name">SkillHub v1.11.0</div><div style="color:var(--primary);font-size:13.5px;font-weight:600">Người tạo: Nguyễn Thanh MRT</div></div></div><div class="date" style="margin-top:8px">Tra cứu Agent Skills dùng chung mọi nền tảng AI</div>
+  <div class="row" style="margin-top:10px"><input id="updRepo" value="${esc(localStorage.updateRepo||"nguyenthanhmrt/SkillHub")}" placeholder="owner/repo" style="flex:1;background:var(--surface);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px"><button class="btn p" id="checkUpd">⟳ Kiểm tra</button></div>
+  <div id="updOut" class="date" style="margin-top:6px"></div></div>`;
+}
+function installCmds(s){
+  const p=PLATFORMS.find(x=>x.id===plat)||PLATFORMS[0];
+  const folder=s.path.includes("/")?s.path.replace(/\/SKILL\.md$/,""):"";
+  const npx=`npx skills add ${s.source} --skill ${s.skillId} -a ${p.id}`;
+  const git=`git clone --depth 1 https://github.com/${s.source}.git /tmp/sk && \\\n  mkdir -p ${p.user} && \\\n  cp -r /tmp/sk/${folder||"."} ${p.user}${s.skillId}`;
+  return {p,npx,git};
+}
+const codeBox=t=>`<div class="code">${esc(t)}<button class="btn cp" data-copy="${esc(t)}">Chép</button></div>`;
+function md2html(md){
+  md=md.replace(/^\ufeff?---\n[\s\S]*?\n---\n?/,"");
+  const blocks=[];md=md.replace(/```[^\n]*\n([\s\S]*?)```/g,(_,c)=>{blocks.push(c);return `\u0000${blocks.length-1}\u0000`});
+  let h=esc(md).replace(/^### (.*)$/gm,"<h3>$1</h3>").replace(/^## (.*)$/gm,"<h2>$1</h2>").replace(/^# (.*)$/gm,"<h1>$1</h1>")
+   .replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>")
+   .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
+   .replace(/^\s*[-*] (.*)$/gm,"<li>$1</li>").replace(/\n{2,}/g,"</p><p>");
+  h="<p>"+h+"</p>";
+  return h.replace(/\u0000(\d+)\u0000/g,(_,i)=>`<pre><code>${esc(blocks[i])}</code></pre>`);
+}
+async function open(id){
+  const s=DATA.find(x=>x.id===id);if(!s)return;
+  const {p,npx,git}=installCmds(s);
+  const raw=`https://raw.githubusercontent.com/${s.source}/${s.branch||"HEAD"}/${s.path}`;
+  const gh=`https://github.com/${s.source}/tree/${s.branch||"HEAD"}/${s.path.replace(/\/?SKILL\.md$/,"")}`;
+  const sh=$("#sheet");
+  sh.innerHTML=`<div class="top"><button class="btn" id="back">← Quay lại</button><div style="flex:1"></div>
+   <button class="btn" data-star="${esc(s.id)}">${favs.has(s.id)?"★ Đã lưu":"☆ Lưu"}</button><a class="btn" href="${gh}" target="_blank" rel="noopener" style="text-decoration:none">GitHub ↗</a></div>
+   <div class="body"><h2>${esc(s.name)}</h2><div class="src">${esc(s.source)} · ${esc(s.vendor)}${s.license?` · ${esc(s.license)}`:""}</div>
+   ${s.stars||s.installs?`<div class="row" style="margin-top:6px;flex-wrap:wrap">${s.stars?`<span class="tag" style="color:var(--warn)">★ ${fmtN(s.stars)} sao trên GitHub</span>`:""}${s.installs?`<span class="tag">⤓ ${fmtN(s.installs)} lượt cài</span>`:""}</div>`:""}
+   <p style="color:var(--muted)">${esc(s.description)}</p>
+   ${s.path?aiBoxHtml("skill:"+s.id):""}
+   <h3>Thông tin</h3><div class="info">
+    <div><span>Phân loại</span><a data-pick="cat:${s.category||"other"}">${catOf(s.category).icon} ${esc(catOf(s.category).name)}</a></div>
+    <div><span>Chức năng</span><span style="text-align:right">${(s.functions||[]).map(f=>fnOf(f)?`<a data-pick="fn:${f}">${esc(fnOf(f).name)}</a>`:"").join("<br>")||"—"}</span></div>
+    <div><span>Phát hành</span><span>${viDate(s.created)}</span></div>
+    <div><span>Cập nhật</span><span>${viDate(s.updated)}</span></div>
+    <div><span>Nguồn</span><span>${esc(s.vendor)}</span></div>
+    ${s.installs?`<div><span>Lượt cài</span><span>${(+s.installs).toLocaleString("vi")}</span></div>`:""}
+    ${s.stars?`<div><span>Sao repo</span><span>★ ${(+s.stars).toLocaleString("vi")}</span></div>`:""}</div>
+   ${s.files||(s.risks||[]).length?`<h3>Kiểm tra an toàn</h3><div class="card ${(s.risks||[]).length?"web":""}" style="cursor:default;${(s.risks||[]).length?"border-color:var(--warn)!important":""}">
+    <div class="name" style="color:${(s.risks||[]).length?"var(--warn)":"var(--primary)"}">${(s.risks||[]).length?"⚠ Có lệnh cần xem kỹ trước khi cài":"🛡 Không thấy mẫu lệnh nguy hiểm"}</div>
+    <div class="date">${s.files||0} file · ${s.scripts||0} script</div>${(s.risks||[]).map(r=>`<div style="font-size:13.5px;margin-top:4px">• ${esc(RISK_VI[r]||r)}</div>`).join("")}
+    <div class="date" style="margin-top:6px">Quét tự động theo mẫu lệnh, không thay được việc tự đọc mã. Lệnh trong tài liệu hướng dẫn cũng được tính.</div></div>`:""}
+   ${(s.alsoIn||[]).length?`<h3>Cũng có trong</h3><div class="row" style="flex-wrap:wrap">${s.alsoIn.map(x=>`<span class="tag cat">${esc(x)}</span>`).join("")}</div>`:""}
+   ${s.path?agBox("skill",s.id,"Cài vào AntiGem"):""}
+   <h3>Cài cho</h3><select id="platSel">${PLATFORMS.map(x=>`<option value="${x.id}" ${x.id===p.id?"selected":""}>${x.name}</option>`).join("")}</select>
+   <div style="margin-top:10px;font-size:13px;color:var(--muted)">Cách 1 · CLI skills (tự nhận nền tảng)</div>${codeBox(npx)}
+   <div style="font-size:13px;color:var(--muted)">Cách 2 · Chép thủ công vào <code>${esc(p.user)}</code> (dự án: <code>${esc(p.proj)}</code>)</div>${codeBox(git)}
+   <h3>Nội dung SKILL.md</h3><div class="row" style="margin-bottom:8px;flex-wrap:wrap"><span class="date">Dịch:</span>
+   ${[["vi","Tiếng Việt"],["zh-CN","中文"],["ja","日本語"],["ko","한국어"],["fr","Français"]].map(([c,n])=>`<a class="btn" style="text-decoration:none;padding:5px 10px" target="_blank" rel="noopener" href="https://translate.google.com/?sl=en&tl=${c}&op=translate&text=${encodeURIComponent(((s.description||"")).slice(0,1500))}">${n}</a>`).join("")}
+   <a class="btn" style="text-decoration:none;padding:5px 10px" target="_blank" rel="noopener" href="https://translate.google.com/translate?sl=en&tl=vi&u=${encodeURIComponent(gh)}">Trang GitHub (VI)</a></div><div class="md" id="mdBox"><div class="skel" style="margin:12px 0"></div></div></div>`;
+  sh.classList.add("open");sh.scrollTop=0;history.pushState({s:1},"");
+  $("#platSel").onchange=e=>{plat=localStorage.plat=e.target.value;open(id)};
+  try{const t=await (await fetch(raw)).text();$("#mdBox").innerHTML=md2html(t)}
+  catch(e){$("#mdBox").innerHTML=`<p>Không tải được (cần mạng). <a href="${raw}" target="_blank">Mở file gốc</a></p>`}
+}
+function closeSheet(){$("#sheet").classList.remove("open")}
+async function addRepo(pre){
+  const repo=pre||await ask();if(!repo)return;
+  toast("Đang quét "+repo+"…");
+  try{
+    const info=await (await fetch(`https://api.github.com/repos/${repo}`,{headers:ghH()})).json();
+    if(!info.full_name)throw 0;
+    const tree=await (await fetch(`https://api.github.com/repos/${info.full_name}/git/trees/${info.default_branch}?recursive=1`,{headers:ghH()})).json();
+    const paths=(tree.tree||[]).filter(t=>t.type==="blob"&&t.path.endsWith("SKILL.md")).map(t=>t.path).slice(0,150);
+    const found=await Promise.all(paths.map(async pth=>{
+      const md=await (await fetch(`https://raw.githubusercontent.com/${info.full_name}/${info.default_branch}/${pth}`)).text().catch(()=>"" );
+      const fm=(md.match(/^---\n([\s\S]*?)\n---/)||[,""])[1];
+      const g=k=>((fm.match(new RegExp("^"+k+":\\s*(.*)$","m"))||[,""])[1]).replace(/^["']|["']$/g,"").trim();
+      const sid=pth.includes("/")?pth.split("/").slice(-2,-1)[0]:info.name;
+      return {id:`${info.full_name}/${sid}`,name:g("name")||sid,skillId:sid,description:g("description"),source:info.full_name,vendor:"Repo của tôi",path:pth,branch:info.default_branch,stars:info.stargazers_count||0};
+    }));
+    const extra=JSON.parse(localStorage.extra||"[]").filter(s=>s.source!==info.full_name).concat(found);
+    localStorage.extra=JSON.stringify(extra);toast(`Đã thêm ${found.length} skill`);load();
+  }catch(e){toast("Không quét được repo (sai tên hoặc hết hạn mức API)")}
+}
+function ask(){return new Promise(res=>{const sh=$("#sheet");
+  sh.innerHTML=`<div class="top"><button class="btn" id="back">← Huỷ</button></div><div class="body"><h2>Thêm repo GitHub</h2>
+  <p style="color:var(--muted)">Nhập dạng <code>owner/repo</code>. App sẽ tìm mọi file SKILL.md trong repo.</p>
+  <div class="search"><input id="repoIn" placeholder="vd: anthropics/skills"><button class="btn p" id="repoOk">Quét</button></div></div>`;
+  sh.classList.add("open");$("#repoIn").focus();
+  $("#repoOk").onclick=()=>{const v=$("#repoIn").value.trim().replace(/^https?:\/\/github.com\//,"").replace(/\/$/,"");closeSheet();res(v||null)};
+  $("#back").onclick=()=>{closeSheet();res(null)};
+})}
+document.addEventListener("click",e=>{
+  const ai=e.target.closest("[data-ai]");if(ai){aiRun(ai.dataset.ai==="1");return}
+  const ag=e.target.closest("[data-ag]");
+  if(ag){const [g,kind,...k]=ag.dataset.ag.split(":");agGlobal=g==="1";localStorage.agGlobal=g;const key=k.join(":");
+    history.back();setTimeout(()=>kind==="skill"?open(key):openRepo(key),60);return}
+  const u=e.target.closest("[data-ui]");
+  if(u){const [k,v]=u.dataset.ui.split(":");
+    if(k==="mode")setUi("mode",v);else if(k==="preset"){const p=PRESETS[+v];UI={...UI,blur:p[1],alpha:p[2],edge:p[3],radius:p[4]};setUi("x",0)}
+    else if(k==="reset"){UI={...UI_DEF};setUi("x",0)}else setUi(k,+v);return}
+  const t=e.target.closest("[data-star],[data-copy],[data-pick],[data-id],[data-repo],[data-c],[data-tab],[data-plat],#back,#addRepo");if(!t)return;
+  if(t.dataset.repo&&!t.dataset.id)return openRepo(t.dataset.repo);
+  if(t.dataset.pick){const [k,...rest]=t.dataset.pick.split(":");const v=rest.join(":");cat=fn=src="";tf=sort=0;vendor="Tất cả";
+    if(k==="cat")cat=v;if(k==="fn")fn=v;if(k==="sort")sort=+v;if(k==="src")src=v;$("#q").value="";
+    if($("#sheet").classList.contains("open"))history.back();
+    tab="all";document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab==="all"));scrollTo(0,0);render();return}
+  if(t.dataset.c!==undefined){cat=t.dataset.c;render();return}
+  if(t.dataset.star){e.stopPropagation();const id=t.dataset.star;favs.has(id)?favs.delete(id):favs.add(id);localStorage.favs=JSON.stringify([...favs]);
+    if($("#sheet").classList.contains("open")&&t.closest("#sheet"))t.textContent=favs.has(id)?"★ Đã lưu":"☆ Lưu";render();return}
+  if(t.dataset.copy!==undefined)return copy(t.dataset.copy);
+  if(t.id==="back")return history.back();
+  if(t.id==="addRepo")return addRepo();
+  if(t.dataset.id)return open(t.dataset.id);
+  if(t.dataset.v){vendor=t.dataset.v;render();return}
+  if(t.dataset.plat){plat=localStorage.plat=t.dataset.plat;toast("Đã chọn nền tảng");render();return}
+  if(t.dataset.tab){tab=t.dataset.tab;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b===t));scrollTo(0,0);render()}
+});
+addEventListener("popstate",closeSheet);
+let deb;$("#q").addEventListener("input",()=>{clearTimeout(deb);deb=setTimeout(render,120)});
+load();
+</script>
+</body>
+</html>

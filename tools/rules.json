@@ -1,0 +1,28 @@
+{
+  "categories": [
+    {"id": "integration", "name": "Tích hợp & Tự động hoá", "icon": "🔌", "kw": ["automat", "\\bmcp\\b", "composio", "rube", "zapier", "webhook", "integrat", "slack", "notion", "\\bapi\\b", "\\bapis\\b", "connector", "\\bcrm\\b"]},
+    {"id": "security", "name": "Bảo mật", "icon": "🛡️", "kw": ["securit", "vulnerab", "audit", "crypto", "exploit", "fuzz", "malware", "\\bcve", "side.channel", "semgrep", "codeql", "smart contract", "solidity", "secure", "attack", "threat", "sanitiz", "constant.time", "trail of bits", "blockchain"]},
+    {"id": "science", "name": "Khoa học & Dữ liệu", "icon": "🔬", "kw": ["scientif", "research", "\\bbio", "experiment", "biolog", "chemi", "astro", "bayes", "statist", "genom", "protein", "molecul", "clinical", "physic", "\\bdata analy", "exploratory", "pandas", "numpy", "scanpy", "rdkit", "single.cell", "\\bdna\\b", "drug", "hypothes", "simulation", "plot", "visualiz", "dataset", "pymc", "materials", "microscop", "neuro", "ecolog", "climate", "geospatial"]},
+    {"id": "ai", "name": "AI & Học máy", "icon": "🤖", "kw": ["\\bllm", "\\bmodel", "training", "fine.tun", "hugging", "inference", "transformer", "embedding", "gradio", "prompt", "machine learning", "\\bml\\b", "neural", "\\bgpt", "openai", "gemini", "claude api", "agent sdk", "\\brag\\b", "eval", "diffusion", "image generation", "speech", "transcri", "pytorch", "tensor"]},
+    {"id": "mobile", "name": "Mobile", "icon": "📱", "kw": ["\\bexpo", "react native", "android", "\\bios\\b", "swift", "mobile", "\\beas\\b", "kotlin", "flutter", "app store", "testflight"]},
+    {"id": "devops", "name": "DevOps & Cloud", "icon": "☁️", "kw": ["deploy", "cloudflare", "docker", "kubernetes", "\\bci\\b", "ci/cd", "vercel", "\\baws\\b", "\\bgcp\\b", "azure", "worker", "terraform", "infra", "server", "database", "supabase", "postgres", "\\bsql\\b", "netlify", "hosting", "\\bdns\\b", "monitor", "observab", "durable object", "\\bkv\\b", "\\br2\\b", "wrangler", "edge"]},
+    {"id": "design", "name": "Thiết kế & Giao diện", "icon": "🎨", "kw": ["design", "\\bui\\b", "\\bux\\b", "frontend", "\\bcss", "figma", "brand", "theme", "canvas", "\\bart\\b", "\\bgif", "animat", "color", "typograph", "tailwind", "layout", "landing page", "icon", "image", "visual", "svg", "3d"]},
+    {"id": "docs", "name": "Văn phòng & Tài liệu", "icon": "📄", "kw": ["\\bpdf", "docx", "xlsx", "pptx", "\\bword\\b", "excel", "powerpoint", "document", "spreadsheet", "markdown", "notebook", "jupyter", "slide", "presentation", "\\bcsv", "report", "office", "resume", "invoice"]},
+    {"id": "testing", "name": "Kiểm thử & Gỡ lỗi", "icon": "🧪", "kw": ["\\btest", "debug", "\\bbug", "sentry", "error", "verif", "lint", "\\bqa\\b", "playwright", "regression", "crash", "troubleshoot", "diagnos", "profil", "performance"]},
+    {"id": "coding", "name": "Lập trình", "icon": "💻", "kw": ["\\bcode", "\\bgit\\b", "github", "commit", "\\bpr\\b", "pull request", "review", "refactor", "react", "next\\.js", "typescript", "javascript", "python", "\\bsdk", "\\bcli\\b", "plan", "skill", "brainstorm", "subagent", "worktree", "framework", "library", "programming", "developer", "rust", "\\bgo\\b", "java", "migration", "component"]},
+    {"id": "content", "name": "Nội dung & Kinh doanh", "icon": "✍️", "kw": ["writ", "content", "marketing", "\\bseo", "email", "blog", "communicat", "sales", "comms", "copy", "social", "newsletter", "customer", "finance", "business", "meeting", "legal", "\\bhr\\b", "recruit", "product manag"]},
+    {"id": "other", "name": "Khác", "icon": "📦", "kw": []}
+  ],
+  "functions": [
+    {"id": "create", "name": "Tạo & sinh nội dung", "kw": ["creat", "generat", "build", "scaffold", "\\bwrite", "draft", "\\bmake", "compos", "produc", "design"]},
+    {"id": "analyze", "name": "Phân tích & đánh giá", "kw": ["analy", "assess", "inspect", "measur", "evaluat", "audit", "benchmark", "insight", "statist"]},
+    {"id": "convert", "name": "Chuyển đổi & trích xuất", "kw": ["convert", "transform", "extract", "\\bpars", "migrat", "export", "import", "format"]},
+    {"id": "review", "name": "Review & kiểm tra", "kw": ["review", "\\bcheck", "verif", "\\btest", "lint", "validat", "ensur"]},
+    {"id": "debug", "name": "Gỡ lỗi & sửa", "kw": ["debug", "\\bfix", "troubleshoot", "diagnos", "\\bbug", "error", "crash"]},
+    {"id": "deploy", "name": "Triển khai & phát hành", "kw": ["deploy", "releas", "publish", "\\bship", "hosting", "\\bci\\b"]},
+    {"id": "automate", "name": "Tự động hoá", "kw": ["automat", "workflow", "schedul", "pipeline", "\\bbatch", "orchestrat"]},
+    {"id": "guide", "name": "Hướng dẫn & tra cứu", "kw": ["guide", "reference", "best practice", "\\bdocs", "learn", "overview", "explain", "help", "understand", "entry point", "pattern"]},
+    {"id": "manage", "name": "Quản lý & tổ chức", "kw": ["manag", "organiz", "\\btrack", "\\bplan", "roster", "task", "project"]},
+    {"id": "search", "name": "Tìm kiếm & truy vấn", "kw": ["search", "\\bfind", "query", "retriev", "lookup", "fetch", "scrap", "crawl"]}
+  ]
+}
